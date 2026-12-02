@@ -129,7 +129,6 @@ export default async function JournalPage({
         resaleArticles={filteredResale}
         finishedArticles={filteredFinished}
         recipes={recipeList}
-        stockItems={stockItems}
       />
     </div>
   );

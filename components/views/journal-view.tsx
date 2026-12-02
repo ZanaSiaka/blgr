@@ -14,7 +14,6 @@ import type {
   GlacierLine,
   Recipe,
   Shift,
-  StockItem,
 } from "@/lib/types";
 import type { CarryoverData } from "@/components/journal-page";
 
@@ -58,7 +57,6 @@ export default function JournalView({
   resaleArticles,
   finishedArticles,
   recipes,
-  stockItems,
 }: {
   journal: DailyJournalData;
   siteId: number;
@@ -71,7 +69,6 @@ export default function JournalView({
   resaleArticles?: Article[];
   finishedArticles?: Article[];
   recipes?: Recipe[];
-  stockItems?: StockItem[];
 }) {
   const date = journal.journal_date;
   const [tab, setTab] = useState<Tab>(initialTab ?? "production");
@@ -488,15 +485,16 @@ export default function JournalView({
           {rafraichissements.map((line, index) => {
             const total = line.stock_initial + line.arrivage;
             const carryQty = carryover?.rafraichissements?.find((c) => c.article_id === line.article_id)?.stock_initial ?? 0;
+            const dispatchQty = carryover?.dispatch?.find((d) => d.article_id === line.article_id)?.qty_received ?? 0;
             return (
               <div key={line.id || index} className="grid grid-cols-6 gap-1 items-center">
-                <select value={line.article_id ?? ""} onChange={(e) => { const aid = e.target.value ? Number(e.target.value) : null; const art = resaleArticles?.find((a) => a.id === aid); const stockQty = stockItems?.find((s) => s.article_id === aid)?.qty ?? 0; setRafraichissements(rafraichissements.map((r, i) => i === index ? { ...r, article_id: aid, designation: art ? art.name : r.designation, pu: r.pu || (art?.sale_price ?? 0), stock_initial: r.stock_initial || stockQty } : r)); }} disabled={readOnly} className="col-span-2 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1">
+                <select value={line.article_id ?? ""} onChange={(e) => { const aid = e.target.value ? Number(e.target.value) : null; const art = resaleArticles?.find((a) => a.id === aid); const carry = carryover?.rafraichissements?.find((c) => c.article_id === aid)?.stock_initial ?? 0; const disp = carryover?.dispatch?.find((d) => d.article_id === aid)?.qty_received ?? 0; setRafraichissements(rafraichissements.map((r, i) => i === index ? { ...r, article_id: aid, designation: art ? art.name : r.designation, pu: r.pu || (art?.sale_price ?? 0), stock_initial: carry + disp } : r)); }} disabled={readOnly} className="col-span-2 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1">
                   <option value="">-- Sélectionner --</option>
                   {(resaleArticles ?? []).map((a) => (
                     <option key={a.id} value={a.id}>{a.name}</option>
                   ))}
                 </select>
-                {carryQty > 0 ? <span className="text-[10px] text-violet-600 col-span-6">+{carryQty} report</span> : null}
+                {(carryQty > 0 || dispatchQty > 0) ? <span className="text-[10px] text-violet-600 col-span-6">+{carryQty} report J-1 · +{dispatchQty} dispatch</span> : null}
                 <input type="number" min={0} value={line.stock_initial} onChange={(e) => updateRafraichissement(index, "stock_initial", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={line.arrivage} onChange={(e) => updateRafraichissement(index, "arrivage", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={line.vendus} onChange={(e) => updateRafraichissement(index, "vendus", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
@@ -521,32 +519,31 @@ export default function JournalView({
       {(section ? section === "patisserie" : (hideTabs || tab === "patisserie")) && (
         <Card className="p-4 space-y-3">
           <CardHeader title="Patisserie" right={!readOnly ? <Button variant="ghost" onClick={addPatisserie}><Plus className="w-3.5 h-3.5" /> Ajouter</Button> : null} />
-          <div className="grid grid-cols-6 gap-1 text-[10px] font-semibold text-slate-400">
-            <span className="col-span-2">Désignation</span><span>Report</span><span>Produit</span><span>Vendus</span><span>PU</span><span>Reste</span><span>Racis</span>
+          <div className="grid grid-cols-8 gap-1 text-[10px] font-semibold text-slate-400">
+            <span className="col-span-2">Désignation</span><span>Report</span><span>Arrivage</span><span>Vendus</span><span>PU</span><span>Racis</span><span>Reste</span><span>Montant</span>
           </div>
           {patisseries.map((line, index) => {
             const total = line.report + line.produit;
             const carryQty = carryover?.patisseries?.find((c) => c.article_id === line.article_id)?.report ?? 0;
             return (
               <div key={line.id || index} className="grid grid-cols-8 gap-1 items-center">
-                <select value={line.article_id ?? ""} onChange={(e) => { const aid = e.target.value ? Number(e.target.value) : null; const art = finishedArticles?.find((a) => a.id === aid); const stockQty = stockItems?.find((s) => s.article_id === aid)?.qty ?? 0; setPatisseries(patisseries.map((p, i) => i === index ? { ...p, article_id: aid, designation: art ? art.name : p.designation, pu: p.pu || (art?.sale_price ?? 0), report: p.report || stockQty } : p)); }} disabled={readOnly} className="col-span-2 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1">
+                <select value={line.article_id ?? ""} onChange={(e) => { const aid = e.target.value ? Number(e.target.value) : null; const art = finishedArticles?.find((a) => a.id === aid); const reportCarry = carryover?.patisseries?.find((c) => c.article_id === aid)?.report ?? 0; setPatisseries(patisseries.map((p, i) => i === index ? { ...p, article_id: aid, designation: art ? art.name : p.designation, pu: p.pu || (art?.sale_price ?? 0), report: reportCarry } : p)); }} disabled={readOnly} className="col-span-2 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1">
                   <option value="">-- Sélectionner --</option>
                   {(finishedArticles ?? []).map((a) => (
                     <option key={a.id} value={a.id}>{a.name}</option>
                   ))}
                 </select>
-                {carryQty > 0 ? <span className="text-[10px] text-violet-600 col-span-8">+{carryQty} report (J-1)</span> : null}
-                <input type="number" min={0} value={line.report} onChange={(e) => updatePatisserie(index, "report", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
+                <input type="number" min={0} value={line.report} disabled title="Report = reste de la veille (non modifiable)" className="text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1 text-right text-slate-600" />
                 <input type="number" min={0} value={line.produit} onChange={(e) => updatePatisserie(index, "produit", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={line.vendus} onChange={(e) => updatePatisserie(index, "vendus", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={line.pu} onChange={(e) => updatePatisserie(index, "pu", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
-                <input type="number" min={0} value={line.reste} onChange={(e) => updatePatisserie(index, "reste", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={line.racis} onChange={(e) => updatePatisserie(index, "racis", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
+                <input type="number" min={0} value={line.reste} onChange={(e) => updatePatisserie(index, "reste", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <div className="flex items-center gap-1 text-xs">
-                  <span className="text-slate-400">M:{line.vendus * line.pu}</span>
+                  <span className="text-slate-400">{formatFCFA(line.vendus * line.pu)}</span>
                   {!readOnly ? <button onClick={() => removePatisserie(index)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button> : null}
                 </div>
-                <span className="col-span-8 text-[10px] text-slate-400">Total: {total}</span>
+                <span className="col-span-8 text-[10px] text-slate-400">Total: {total}{carryQty > 0 ? ` · +${carryQty} report (J-1)` : ""}</span>
               </div>
             );
           })}
