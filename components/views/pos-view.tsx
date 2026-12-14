@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Banknote, CheckCircle2, Lock, ShoppingBag, Smartphone, Trash2 } from "lucide-react";
 
 import { createSale } from "@/app/actions/pos";
@@ -102,9 +101,6 @@ export default function PosView({
           <span className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5" /> La caisse est fermée : ouvrez-la pour encaisser.
           </span>
-          <Link href="/clotures" className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md">
-            Ouvrir la caisse
-          </Link>
         </div>
       ) : null}
 

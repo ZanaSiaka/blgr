@@ -10,7 +10,6 @@ const BOUTIQUE_LINKS: NavItem[] = [
   { href: "/journeau", label: "Journal" },
   { href: "/depenses", label: "Dépenses" },
   { href: "/stock-boutique", label: "Stock Boutique" },
-  { href: "/clotures", label: "Clôtures" },
 ];
 
 export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
