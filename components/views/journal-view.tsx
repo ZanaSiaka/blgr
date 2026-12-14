@@ -143,7 +143,7 @@ export default function JournalView({
     [patisseries],
   );
   const recetteClientSpecial = useMemo(
-    () => clients.reduce((acc, c) => acc + c.total, 0),
+    () => clients.reduce((acc, c) => acc + Number(c.quantity) * Number(c.unit_price), 0),
     [clients],
   );
 
@@ -204,7 +204,10 @@ export default function JournalView({
         rafraichissements: rafraichissements.map((r) => ({ ...r })),
         patisseries: patisseries.map((p) => ({ ...p })),
         stock_matieres: stockMatieres.map((s) => ({ ...s })),
-        clients_speciaux: clients.map((c) => ({ ...c })),
+        clients_speciaux: clients.map((c) => {
+          const total = Number(c.quantity) * Number(c.unit_price);
+          return { ...c, total, amount_due: total, amount_to_pay: total - Number(c.amount_paid) };
+        }),
         depenses: depenses.map((d) => ({ ...d })),
         glacier_lines: glacierLines.filter((g) => g.designation).map((g) => ({ ...g })),
       }).then((result) => ({ ok: result.ok, error: result.ok ? undefined : result.error })),
@@ -234,7 +237,20 @@ export default function JournalView({
   const removeStockMatiere = (index: number) => setStockMatieres(stockMatieres.filter((_, i) => i !== index));
 
   const updateClient = (index: number, field: string, value: number | string) => {
-    setClients(clients.map((c, i) => (i === index ? { ...c, [field]: value } : c)));
+    setClients(
+      clients.map((c, i) => {
+        if (i !== index) return c;
+        const next = { ...c, [field]: value };
+        if (field === "quantity" || field === "unit_price") {
+          next.total = Number(next.quantity) * Number(next.unit_price);
+        }
+        if (field === "quantity" || field === "unit_price" || field === "amount_paid") {
+          next.amount_due = Number(next.total);
+          next.amount_to_pay = Number(next.total) - Number(next.amount_paid);
+        }
+        return next;
+      }),
+    );
   };
   const addClient = () =>
     setClients([...clients, { id: 0, designation: "", quantity: 0, unit_price: 0, total: 0, amount_due: 0, amount_paid: 0, amount_to_pay: 0 }]);
@@ -415,17 +431,17 @@ export default function JournalView({
 
           <Card className="p-4 space-y-3">
             <CardHeader title="Client Spécial" right={!readOnly ? <Button variant="ghost" onClick={addClient}><Plus className="w-3.5 h-3.5" /> Ajouter</Button> : null} />
-            <div className="grid grid-cols-6 gap-1 text-[10px] font-semibold text-slate-400">
-              <span className="col-span-2">Désignation</span><span>Nb</span><span>PU</span><span>Total</span><span>M.versé</span><span>A.verser</span>
+            <div className="grid grid-cols-8 gap-1 text-[10px] font-semibold text-slate-400">
+              <span className="col-span-2">Désignation</span><span>Nb</span><span>PU</span><span>Total</span><span>M.versé</span><span>A.verser</span><span />
             </div>
             {clients.map((client, index) => (
-              <div key={client.id || index} className="grid grid-cols-6 gap-1 items-center">
+              <div key={client.id || index} className="grid grid-cols-8 gap-1 items-center">
                 <input value={client.designation} onChange={(e) => updateClient(index, "designation", e.target.value)} disabled={readOnly} className="col-span-2 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1" />
                 <input type="number" min={0} value={client.quantity} onChange={(e) => updateClient(index, "quantity", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
                 <input type="number" min={0} value={client.unit_price} onChange={(e) => updateClient(index, "unit_price", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
-                <input type="number" min={0} value={client.total} onChange={(e) => updateClient(index, "total", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
+                <input type="number" min={0} value={client.total} disabled title="Total = Nb × PU (calculé)" className="text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1 text-right text-slate-600" />
                 <input type="number" min={0} value={client.amount_paid} onChange={(e) => updateClient(index, "amount_paid", Number(e.target.value))} disabled={readOnly} className="text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1 text-right" />
-                <span className="text-xs text-slate-700 text-right">{client.amount_due - client.amount_paid}</span>
+                <span className="text-xs text-slate-700 text-right">{Number(client.total) - Number(client.amount_paid)}</span>
                 {!readOnly ? <button onClick={() => removeClient(index)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button> : null}
               </div>
             ))}
