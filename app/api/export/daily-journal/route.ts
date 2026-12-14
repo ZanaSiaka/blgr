@@ -34,10 +34,12 @@ export async function GET(request: Request) {
   const body = await response.arrayBuffer();
   const contentType =
     format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  // Horodatage pour un nom de fichier unique : HHMMSSmmm
+  const stamp = new Date().toISOString().slice(11, 23).replace(/[:.]/g, "");
   return new Response(body, {
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `attachment; filename="journal-${siteId}-${date}.${format}"`,
+      "Content-Disposition": `attachment; filename="journal-${siteId}-${date}-${stamp}.${format}"`,
     },
   });
 }

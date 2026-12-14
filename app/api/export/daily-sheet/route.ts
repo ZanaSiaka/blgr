@@ -30,10 +30,12 @@ export async function GET(request: Request) {
     format === "pdf"
       ? "application/pdf"
       : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  // Horodatage pour un nom de fichier unique : HHMMSSmmm
+  const stamp = new Date().toISOString().slice(11, 23).replace(/[:.]/g, "");
   return new Response(body, {
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `attachment; filename="fiche-journaliere-${siteId}-${sheetDate}.${format}"`,
+      "Content-Disposition": `attachment; filename="fiche-journaliere-${siteId}-${sheetDate}-${stamp}.${format}"`,
     },
   });
 }
