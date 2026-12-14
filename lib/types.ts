@@ -428,6 +428,8 @@ export interface DailyJournalData {
   bank_ref: string | null;
   wave_amount: number;
   orange_amount: number;
+  cash_amount: number;
+  other_amount: number;
   invendus_casse: number;
   invendus_brule: number;
   invendus_rasse: number;

@@ -82,6 +82,8 @@ export default function JournalView({
   const [bankRef, setBankRef] = useState(journal.bank_ref ?? "");
   const [waveAmount, setWaveAmount] = useState(journal.wave_amount);
   const [orangeAmount, setOrangeAmount] = useState(journal.orange_amount);
+  const [cashAmount, setCashAmount] = useState(journal.cash_amount ?? 0);
+  const [otherAmount, setOtherAmount] = useState(journal.other_amount ?? 0);
   const [invendusCasse, setInvendusCasse] = useState(journal.invendus_casse);
   const [invendusBrule, setInvendusBrule] = useState(journal.invendus_brule);
   const [invendusRasse, setInvendusRasse] = useState(journal.invendus_rasse);
@@ -132,7 +134,7 @@ export default function JournalView({
   const totalBaguettes = Math.round(totalPetris * 7.6);
   const totalInvendus = invendusCasse + invendusBrule + invendusRasse + invendusRation;
   const vendues = Math.max(0, totalBaguettes - totalInvendus);
-  const recettePain = vendues * pu - totalDepenses;
+  const recettePain = vendues * pu;
 
   const totalRafraichissement = useMemo(
     () => rafraichissements.reduce((acc, r) => acc + r.vendus * r.pu, 0),
@@ -152,8 +154,24 @@ export default function JournalView({
     [glacierLines],
   );
   const totalRecette = recetteClientSpecial + recettePain + totalPatisserie + (totalRafraichissement + glaceVendus * glacePu) + totalGlacier ;
-  const solde = totalRecette;
+  const solde = totalRecette - totalDepenses;
   const manquant = solde - montantVerse;
+  const ventilationTotal = Number(cashAmount) + Number(waveAmount) + Number(orangeAmount) + Number(otherAmount);
+  const ventilationEcart = Number(montantVerse) - ventilationTotal;
+
+  const setVentilation = (field: "cash" | "wave" | "mobile" | "other", value: number) => {
+    const next = {
+      cash: field === "cash" ? value : Number(cashAmount),
+      wave: field === "wave" ? value : Number(waveAmount),
+      mobile: field === "mobile" ? value : Number(orangeAmount),
+      other: field === "other" ? value : Number(otherAmount),
+    };
+    if (field === "cash") setCashAmount(value);
+    if (field === "wave") setWaveAmount(value);
+    if (field === "mobile") setOrangeAmount(value);
+    if (field === "other") setOtherAmount(value);
+    setMontantVerse(next.cash + next.wave + next.mobile + next.other);
+  };
 
   const updateProduction = (index: number, field: "quantity" | "pu", value: number) => {
     setProductions(productions.map((p, i) => (i === index ? { ...p, [field]: value } : p)));
@@ -191,6 +209,8 @@ export default function JournalView({
         bank_ref: bankRef || null,
         wave_amount: Number(waveAmount) || 0,
         orange_amount: Number(orangeAmount) || 0,
+        cash_amount: Number(cashAmount) || 0,
+        other_amount: Number(otherAmount) || 0,
         invendus_casse: Number(invendusCasse) || 0,
         invendus_brule: Number(invendusBrule) || 0,
         invendus_rasse: Number(invendusRasse) || 0,
@@ -636,12 +656,26 @@ export default function JournalView({
                 <div className="flex justify-between"><span>Rafraîchissement</span><strong>{formatFCFA(totalRafraichissement + glaceVendus * glacePu)}</strong></div>
                 <div className="flex justify-between"><span>Glacier</span><strong>{formatFCFA(totalGlacier)}</strong></div>
                 <div className="flex justify-between border-t border-slate-200 pt-1"><span className="font-semibold">TOTAL RECETTE</span><strong>{formatFCFA(totalRecette)}</strong></div>
+                <div className="flex justify-between"><span>Dépenses</span><strong className="text-red-600">- {formatFCFA(totalDepenses)}</strong></div>
               </div>
               <div className="flex justify-between text-sm font-bold text-slate-900 border-t border-slate-300 pt-2">
                 <span>SOLDE DU JOUR</span><span className={solde >= 0 ? "text-emerald-600" : "text-red-600"}>{formatFCFA(solde)}</span>
               </div>
             </div>
             <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: "Espèces", value: cashAmount, onChange: (v: number) => setVentilation("cash", v) },
+                  { label: "Wave", value: waveAmount, onChange: (v: number) => setVentilation("wave", v) },
+                  { label: "Mobile Money", value: orangeAmount, onChange: (v: number) => setVentilation("mobile", v) },
+                  { label: "Autre", value: otherAmount, onChange: (v: number) => setVentilation("other", v) },
+                ].map((f) => (
+                  <div key={f.label}>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
+                    <input type="number" min={0} value={f.value} onChange={(e) => f.onChange(Number(e.target.value))} disabled={readOnly} className="w-full text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-right" />
+                  </div>
+                ))}
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Montant versé</label>
@@ -652,16 +686,9 @@ export default function JournalView({
                   <strong className={`ml-1 ${manquant >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatFCFA(manquant)}</strong>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Wave / Orange</label>
-                  <input type="number" min={0} value={waveAmount} onChange={(e) => setWaveAmount(Number(e.target.value))} disabled={readOnly} className="w-full text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-right" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Paiement orange</label>
-                  <input type="number" min={0} value={orangeAmount} onChange={(e) => setOrangeAmount(Number(e.target.value))} disabled={readOnly} className="w-full text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-right" />
-                </div>
-              </div>
+              {ventilationEcart !== 0 ? (
+                <p className="text-xs text-orange-600">Écart ventilation : {formatFCFA(ventilationEcart)}</p>
+              ) : null}
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Banque</label>
                 <input value={bankName} onChange={(e) => setBankName(e.target.value)} disabled={readOnly} placeholder="Nom banque" className="w-full text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-2" />

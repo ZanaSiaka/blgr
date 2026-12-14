@@ -29,6 +29,8 @@ const EMPTY_JOURNAL = (siteId: number, date: string): DailyJournalData => ({
   bank_ref: null,
   wave_amount: 0,
   orange_amount: 0,
+  cash_amount: 0,
+  other_amount: 0,
   invendus_casse: 0,
   invendus_brule: 0,
   invendus_rasse: 0,

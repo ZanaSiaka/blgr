@@ -88,6 +88,8 @@ export default async function JourneauAdminHomePage({
             <div className="flex justify-between"><span>Rafraîchissement</span><strong>{formatFCFA(journal.recette_frigo)}</strong></div>
             <div className="flex justify-between"><span>Glaces</span><strong>{formatFCFA(journal.total_glaces)}</strong></div>
             <div className="flex justify-between border-t pt-1"><span className="font-semibold">Total recette</span><strong>{formatFCFA(journal.total_recette)}</strong></div>
+            <div className="flex justify-between"><span>Dépenses</span><strong className="text-red-600">- {formatFCFA(journal.total_depenses)}</strong></div>
+            <div className="flex justify-between"><span className="font-semibold">Solde du jour</span><strong>{formatFCFA(journal.solde)}</strong></div>
           </div>
         </div>
         <div className="bg-white rounded-lg border p-4 space-y-2">

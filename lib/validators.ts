@@ -117,6 +117,8 @@ export const dailyJournalSchema = z
     bank_ref: z.string().max(80).nullable().optional(),
     wave_amount: z.coerce.number().int().min(0).default(0),
     orange_amount: z.coerce.number().int().min(0).default(0),
+    cash_amount: z.coerce.number().int().min(0).default(0),
+    other_amount: z.coerce.number().int().min(0).default(0),
     invendus_casse: z.coerce.number().int().min(0).default(0),
     invendus_brule: z.coerce.number().int().min(0).default(0),
     invendus_rasse: z.coerce.number().int().min(0).default(0),
