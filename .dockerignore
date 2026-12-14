@@ -1,0 +1,23 @@
+# Dépendances et artefacts locaux — ne jamais les envoyer au contexte Docker
+node_modules
+.next
+out
+build
+
+# Git et docs
+.git
+.gitignore
+*.md
+Cahier_des_charges_Boulangerie.docx
+
+# Environnement (fourni par Coolify au runtime)
+.env
+.env.*
+!.env.local.example
+
+# Divers
+npm-debug.log*
+.DS_Store
+playwright-report
+test-results
+coverage
