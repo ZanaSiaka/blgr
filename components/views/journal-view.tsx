@@ -129,7 +129,12 @@ export default function JournalView({
     () => productions.reduce((acc, p) => acc + p.quantity, 0),
     [productions],
   );
-  const totalDepenses = useMemo(() => depenses.reduce((acc, d) => acc + d.montant, 0), [depenses]);
+  const totalDepensesJournal = useMemo(
+    () => depenses.reduce((acc, d) => acc + d.montant, 0),
+    [depenses],
+  );
+  const moduleDepenses = Number(journal.module_depenses) || 0;
+  const totalDepenses = totalDepensesJournal + moduleDepenses;
 
   const totalBaguettes = Math.round(totalPetris * 7.6);
   const totalInvendus = invendusCasse + invendusBrule + invendusRasse + invendusRation;
@@ -478,9 +483,24 @@ export default function JournalView({
                   {!readOnly ? <button onClick={() => removeDepense(i)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button> : null}
                 </div>
               ))}
-              {depenses.length === 0 ? <p className="text-xs text-slate-400">Aucune dépense.</p> : null}
+              {depenses.length === 0 ? <p className="text-xs text-slate-400">Aucune dépense saisie.</p> : null}
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-1 text-xs"><span className="font-semibold">TOTAL DÉPENSES</span><strong>{formatFCFA(totalDepenses)}</strong></div>
+            {journal.expenses_module?.length ? (
+              <div className="pt-2 border-t border-slate-200 space-y-1">
+                <p className="text-[10px] font-semibold text-slate-500">Dépenses du module (page Dépenses)</p>
+                {journal.expenses_module.map((e) => (
+                  <div key={e.id} className="flex justify-between text-xs">
+                    <span className="text-slate-600">{e.label}{e.category ? ` · ${e.category}` : ""}</span>
+                    <span>{formatFCFA(e.amount)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <div className="border-t border-slate-200 pt-1 text-xs space-y-1">
+              <div className="flex justify-between"><span>Dépenses journal</span><strong>{formatFCFA(totalDepensesJournal)}</strong></div>
+              <div className="flex justify-between"><span>Dépenses module</span><strong>{formatFCFA(moduleDepenses)}</strong></div>
+              <div className="flex justify-between"><span className="font-semibold">TOTAL DÉPENSES</span><strong>{formatFCFA(totalDepenses)}</strong></div>
+            </div>
           </Card>
 
             <div className="grid grid-cols-2 gap-2 pt-2">
@@ -656,7 +676,8 @@ export default function JournalView({
                 <div className="flex justify-between"><span>Rafraîchissement</span><strong>{formatFCFA(totalRafraichissement + glaceVendus * glacePu)}</strong></div>
                 <div className="flex justify-between"><span>Glacier</span><strong>{formatFCFA(totalGlacier)}</strong></div>
                 <div className="flex justify-between border-t border-slate-200 pt-1"><span className="font-semibold">TOTAL RECETTE</span><strong>{formatFCFA(totalRecette)}</strong></div>
-                <div className="flex justify-between"><span>Dépenses</span><strong className="text-red-600">- {formatFCFA(totalDepenses)}</strong></div>
+                <div className="flex justify-between"><span>Dépenses journal</span><strong className="text-red-600">- {formatFCFA(totalDepensesJournal)}</strong></div>
+                <div className="flex justify-between"><span>Dépenses module</span><strong className="text-red-600">- {formatFCFA(moduleDepenses)}</strong></div>
               </div>
               <div className="flex justify-between text-sm font-bold text-slate-900 border-t border-slate-300 pt-2">
                 <span>SOLDE DU JOUR</span><span className={solde >= 0 ? "text-emerald-600" : "text-red-600"}>{formatFCFA(solde)}</span>

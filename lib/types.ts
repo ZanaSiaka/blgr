@@ -445,6 +445,8 @@ export interface DailyJournalData {
   stock_matieres: DailyStockMatiere[];
   clients_speciaux: DailyClientSpecial[];
   depenses: DailyDepense[];
+  expenses_module: { id: number; label: string; amount: number; category: string }[];
+  module_depenses: number;
   glacier_lines: GlacierLine[];
   recette_client_special: number;
   recette_pain: number;

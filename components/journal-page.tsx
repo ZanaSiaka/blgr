@@ -46,6 +46,8 @@ const EMPTY_JOURNAL = (siteId: number, date: string): DailyJournalData => ({
   stock_matieres: [],
   clients_speciaux: [],
   depenses: [],
+  expenses_module: [],
+  module_depenses: 0,
   glacier_lines: [],
   recette_glacier: 0,
   recette_client_special: 0,
