@@ -262,12 +262,25 @@ export default function JournalView({
         subtitle={`${siteName} A· ${date}`}
         badge={
           <div className="flex gap-2">
-            <a href={exportUrl("xlsx")} className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
-              <Download className="w-3.5 h-3.5" /> Excel
-            </a>
-            <a href={exportUrl("pdf")} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
-              <Download className="w-3.5 h-3.5" /> PDF
-            </a>
+            {journal.id ? (
+              <>
+                <a href={exportUrl("xlsx")} className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
+                  <Download className="w-3.5 h-3.5" /> Excel
+                </a>
+                <a href={exportUrl("pdf")} className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
+                  <Download className="w-3.5 h-3.5" /> PDF
+                </a>
+              </>
+            ) : (
+              <>
+                <span title="Enregistrez d'abord le journal" className="bg-slate-200 text-slate-400 px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-not-allowed">
+                  <Download className="w-3.5 h-3.5" /> Excel
+                </span>
+                <span title="Enregistrez d'abord le journal" className="bg-slate-200 text-slate-400 px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-not-allowed">
+                  <Download className="w-3.5 h-3.5" /> PDF
+                </span>
+              </>
+            )}
           </div>
         }
       />

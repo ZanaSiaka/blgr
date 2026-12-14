@@ -22,6 +22,12 @@ export async function GET(request: Request) {
     },
   );
   if (!response.ok) {
+    if (response.status === 404) {
+      return NextResponse.json(
+        { error: "Aucun journal enregistré pour cette date. Enregistrez d'abord le journal avant d'exporter." },
+        { status: 404 },
+      );
+    }
     return NextResponse.json({ error: `Export impossible (${response.status})` }, { status: response.status });
   }
 
